@@ -73,3 +73,15 @@
 [submodule "plugins/enthusia-express"]
 	path = plugins/enthusia-express
 	url = https://github.com/FainNeito/Enthusia-Express.git
+[submodule "plugins/startup-guardian"]
+	path = plugins/startup-guardian
+	url = https://github.com/wsg138/StartupGuardian.git
+[submodule "plugins/discordsrv"]
+	path = plugins/discordsrv
+	url = https://github.com/FainNeito/DiscordSRV.git
+[submodule "plugins/interactivechat-discord-addon"]
+	path = plugins/interactivechat-discord-addon
+	url = https://github.com/FainNeito/InteractiveChat-DiscordSRV-Addon.git
+[submodule "plugins/enthusia-autoclicker"]
+	path = plugins/enthusia-autoclicker
+	url = https://github.com/wsg138/EnthusiaAutoClicker.git
