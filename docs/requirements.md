@@ -36,3 +36,19 @@ Acceptance: Unix and Windows helpers and CI run the nine importer checks from th
 WHEN an Express production file upload is recorded THE SYSTEM SHALL associate the monorepo Express pin with the authoritative merged source, artifact version and SHA-256, backup location, API verification evidence, and activation limits.
 
 Acceptance: `plugins/enthusia-express` remains pinned to canonical main commit `a650216c6e795f900988b05d788de68b9d4a9866`; docs/express-main-upload-evidence-20261010.md records the October 10 upload and separates local artifact hashing, remote metadata, combined-build gates, and runtime activation. No other plugin pins change and no restart or reload is issued by this evidence update.
+
+### REQ-004 — Verified KOTH dependency set
+
+WHEN the network build runs THE SYSTEM SHALL test and package the merged KOTH pin against the real merged LumaGuilds artifact, stage the pinned Staff moderation API required by Guilds, and retain the compatible EnthusiaAdvancements pilot provider.
+
+Acceptance: KOTH runs its Java 21 wrapper, unit tests and Java 25 actualGuildApiTest; missing JDK 21 or provider JAR fails explicitly. The network updates only the KOTH, Guilds and Advancements gitlinks. Source pins, artifact hashes, hosted results and TEST acceptance remain separate evidence.
+
+Traceability: renumbered from PR #171 REQ-003 during the 2026-12-07 reconciliation with main, whose merged REQ-003 (Express) took precedence.
+
+### REQ-005 — Optional LoreItems provider verification
+
+WHEN a real LoreItems provider JAR is supplied THE SYSTEM SHALL run the pinned KOTH read-only definition contract suite against that artifact and reject a missing supplied file.
+
+Acceptance: `ENTHUSIA_LORE_API_JAR` enables `actualLoreApiTest`; absence is explicitly reported as omitted verification, never as passing provider acceptance. An unmerged companion test artifact is not a canonical release dependency. Existing Guilds checks and plugin pins remain required.
+
+Traceability: renumbered from PR #171 REQ-004 during the 2026-12-07 reconciliation with main.
