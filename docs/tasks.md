@@ -1,5 +1,12 @@
 # Integration tasks
 
+- [!] INFRA-020: Add independent CI build/test/package coverage for the seven unverified pinned plugins.
+  References: REQ-020; ci/pinned-plugins/README.md.
+  Evidence: .github/workflows/pinned-plugins.yml; scripts/pinned_plugins.py; scripts/test_pinned_plugins.py; ci/pinned-plugins/README.md; README.md. Gitlinks unchanged (mace-guard e18093c6, faster-sleep 72cb4aa6, enthusia-teleport c08576ad, warzone-duels 475d245f, enthusia-donor 03fb53b6, enthusia-donor-npcs f6735482, enthusia-biomes 414043a4).
+  SPEAR: INFRA routing. Helper tests were written before the helper; no plugin behavior changes. build.yml and its trusted Display gate are untouched.
+  Local evidence (Windows, 2026-12-07): helper tests passed, all seven gitlinks verified. Independent builds and artifact inspection succeeded for FasterSleep (JDK 25), Teleport, WarzoneDuels (14 tests), Donor, DonorNPCs, and Biomes. Five have no test sources at their pins. MaceGuard ran 533 tests, 11 failed in config-loader classes on Windows; LF/CRLF is suspected but Linux CI must verify. Upload-artifact v4.6.2 SHA confirmed via GitHub API.
+  Blocked: hosted matrix run and MaceGuard Linux verification remain required. The old build-all.* Biomes step still calls a nonexistent task.
+
 - [x] INFRA-002: Pin merged Halloween asset tooling and verify it in network builds.
   References: REQ-002; docs/implementation.md, EnthusiaSignature.
   Evidence: FainNeito/ItemSignature PR #4, merged commit `2e60f42d29d67dc610d16d6564b2251e58731a13`; tools/resourcepack/test_prepare_halloween.py; resourcepack/halloween/requirements.txt; scripts/build-all.sh; scripts/build-all.bat; .github/workflows/build.yml.
