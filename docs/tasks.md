@@ -1,7 +1,7 @@
 # Integration tasks
 
 - [ ] INFRA-007: Route Geyser lookups away from unrelated JitPack metadata.
-  References: REQ-003; run 37804344757; scripts/network-repositories.init.gradle.
+  References: REQ-021; run 37804344757; scripts/network-repositories.init.gradle.
   Spec/proof: Votes compileClasspath resolution fails on JitPack timing out for
   org.geysermc.geyser:api:2.4.2-SNAPSHOT before task execution. Pinned Votes
   already declares OpenCollab; preserve those origins and all versions/pins.
@@ -16,7 +16,7 @@
   EARS/YAML/whitespace pass; fresh network CI remains pending.
 
 - [ ] INFRA-006: Reproduce the verified Maven toolchain in hosted builds.
-  References: REQ-003; hosted run 37800713821; standalone-build-verification.md.
+  References: REQ-021; hosted run 37800713821; standalone-build-verification.md.
   Spec: select checksum-verified Maven 3.9.11 before any Maven invocation.
   Proof: the retry passes all add-on modules/proofs, then fails loading
   StartupGuardian SpotBugs with VelocityEngine.setProperties API incompatibility.
@@ -31,7 +31,7 @@
   passes locally, including SpotBugs. Hosted exact-head verification remains.
 
 - [ ] INFRA-005: Add canonical server AutoClicker build and verify remaining repository contracts.
-  References: REQ-003; docs/standalone-build-verification.md.
+  References: REQ-021; docs/standalone-build-verification.md.
   Source: wsg138/EnthusiaAutoClicker main a29dac939687ed9cac1004d1e76c80bfd2666357.
   Local server-plugin Maven clean verify passes 39 tests and PMD 3.26.0.
   Build integration must retain nested project selection and API packaging gates.
@@ -49,16 +49,22 @@
   environment and default builds pass 41 tests. Review/hosted checks and source
   merge remain gates; no unmerged KOTH/Trivia gitlinks were added.
 
-- [ ] INFRA-004: Add canonical standalone operational and Discord plugin builds.
+- [ ] INFRA-021: Add canonical standalone operational and Discord plugin builds.
   Follow-up: add-on owner #2 merged by explicit authorization as e04e2dbd.
   Its clean network-helper build passes all 46 modules and 55 proof checks;
   canonical merged hosted run 37796559490 also passes. Network 37796972150
   clears the duplicate model but fails a legacy CraftBukkit download with
   Connection reset. Exact-head combined and trusted/private gates remain open.
-  References: REQ-003; docs/implementation.md, Standalone operational and Discord builds.
+  References: REQ-021; docs/implementation.md, Standalone operational and Discord builds.
   Evidence: network main 559bfabc2187ab796a3be889f032383a8041f819 lacks these modules. StartupGuardian main 97e5032489f6dfa03c8878a725f6025f121a87e3 is merged PR #8 and requires Java [21,22)/Maven >=3.9. Owner DiscordSRV master 318ced607368d34d9fde7c238afea7deb6ab654d and add-on master 746cf2e33de06dc9e0dd36ebc1668fea5ce6e42f each contain merged owner PR #1. Their canonical hosted workflows prescribe full Gradle verification and the complete 46-module Maven reactor respectively. The owner explicitly selected both forks for monorepo ownership.
   SPEAR: infrastructure routing skips plugin behavioral prove/engine because no plugin implementation changes. Verify helper failure paths, exact pins, orchestration, canonical quality gates and artifacts. Root has no independent EARS/state tools; reuse the existing Signature portable helpers. Full network/private hosted checks and live/client acceptance remain separate gates. No production access or deployment.
   Verification: all three clean pinned canonical builds passed locally. StartupGuardian 1.1.1: 77 tests, zero failures/errors/skips, complete Maven static-analysis gates. DiscordSRV 1.30.5: 14 tests, zero failures/errors/skips, clean test/shadowJar/spotlessCheck. Add-on 2026.1.2.0: all 46 Maven reactor modules passed, executing 21 item-name, 24 plain-chat and 10 Staff visibility checks. Helper regression, EARS and whitespace validation pass; source and artifact SHA-256 evidence is recorded in docs/standalone-build-verification.md. Exact-head network CI/review and trusted private combined build remain pending; this task is not marked completed or approved for production.
+
+- [x] INFRA-004: Reconcile the Express main pin with the authorized production upload evidence.
+  References: REQ-003; docs/express-main-upload-evidence-20261010.md.
+  Evidence: Fetched canonical network main `559bfabc2187ab796a3be889f032383a8041f819` and PR #168 head `d60f4c9aa81e9bd143238d03337b07f373b66b14`; Express gitlink already equals refreshed canonical main `a650216c6e795f900988b05d788de68b9d4a9866`. Preserve the existing pin and add the upload record.
+  SPEAR: Infrastructure documentation skips behavioral prove/engine because no plugin code, build orchestration, runtime imports, or gitlinks change. Use the existing ItemSignature EARS/state helpers with ignored root state. Architecture preserves authoritative source ownership and separates standalone artifact upload from combined-build and activation gates.
+  Verification: EARS and whitespace checks pass; the local uploaded JAR SHA-256 and byte count match the receipt; all gitlinks remain unchanged. Prior PR-head public combined build passed, skipping private Display/Holidays/Friends. New-head hosted verification and trusted private-plugin coverage remain separate gates. No production operations are performed by this update.
 
 - [x] INFRA-002: Pin merged Halloween asset tooling and verify it in network builds.
   References: REQ-002; docs/implementation.md, EnthusiaSignature.
