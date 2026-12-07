@@ -1,0 +1,151 @@
+name: Pinned plugins
+
+# REQ-020: independent build/test/package coverage for the public pinned
+# plugins that neither the root Gradle composite nor build.yml compiles:
+# mace-guard, faster-sleep, enthusia-teleport, warzone-duels, enthusia-donor,
+# enthusia-donor-npcs and enthusia-biomes.
+#
+# Deliberately separate from build.yml: each leg checks out only its own
+# public submodule, never reads a secret, and therefore runs on fork PRs and
+# when the private EnthusiaDisplay token is unavailable. build.yml and its
+# trusted Display gate are unchanged. Nothing here deploys or publishes; JARs
+# and provenance are uploaded only as short-lived workflow artifacts.
+#
+# The plugin list, JDK per plugin, pin check, build command and artifact
+# inspection all live in scripts/pinned_plugins.py (single source of truth,
+# also used for local runs).
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - '.gitmodules'
+      - '.github/workflows/pinned-plugins.yml'
+      - 'scripts/pinned_plugins.py'
+      - 'scripts/test_pinned_plugins.py'
+      - 'gradle/wrapper/**'
+      - 'gradlew'
+      - 'plugins/mace-guard'
+      - 'plugins/faster-sleep'
+      - 'plugins/enthusia-teleport'
+      - 'plugins/warzone-duels'
+      - 'plugins/enthusia-donor'
+      - 'plugins/enthusia-donor-npcs'
+      - 'plugins/enthusia-biomes'
+  pull_request:
+    paths:
+      - '.gitmodules'
+      - '.github/workflows/pinned-plugins.yml'
+      - 'scripts/pinned_plugins.py'
+      - 'scripts/test_pinned_plugins.py'
+      - 'gradle/wrapper/**'
+      - 'gradlew'
+      - 'plugins/mace-guard'
+      - 'plugins/faster-sleep'
+      - 'plugins/enthusia-teleport'
+      - 'plugins/warzone-duels'
+      - 'plugins/enthusia-donor'
+      - 'plugins/enthusia-donor-npcs'
+      - 'plugins/enthusia-biomes'
+  workflow_dispatch: {}
+
+# Deny by default; each job grants only what it needs.
+permissions: {}
+
+concurrency:
+  group: pinned-plugins-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Self-test helper and plan matrix
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - name: Checkout monorepo (no submodules)
+        # v4 — pinned to commit SHA (same pin as build.yml)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Unit-test pinned plugin helper
+        run: python3 scripts/test_pinned_plugins.py -v
+
+      - name: Emit build matrix
+        id: matrix
+        run: |
+          set -euo pipefail
+          matrix="$(python3 scripts/pinned_plugins.py matrix)"
+          echo "$matrix"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.plugin }} (JDK ${{ matrix.jdk }})
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      PLUGIN: ${{ matrix.plugin }}
+    steps:
+      - name: Checkout monorepo (no submodules)
+        # v4 — pinned to commit SHA (same pin as build.yml)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Checkout only this pinned public submodule
+        run: |
+          set -euo pipefail
+          # Non-recursive on purpose: the helper rejects nested submodules.
+          git submodule update --init -- "plugins/$PLUGIN"
+
+      - name: Set up JDK ${{ matrix.jdk }}
+        # v4 — pinned to commit SHA (same pin as build.yml)
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.jdk }}
+
+      - name: Validate exact pin
+        run: python3 scripts/pinned_plugins.py verify-pin "$PLUGIN"
+
+      - name: Test and package (tests enabled)
+        run: python3 scripts/pinned_plugins.py build "$PLUGIN"
+
+      - name: Upload JAR, test reports, log and provenance
+        if: ${{ !cancelled() }}
+        # v4 — pinned to commit SHA
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: pinned-plugin-${{ matrix.plugin }}
+          path: build/pinned-plugins/${{ matrix.plugin }}/
+          if-no-files-found: warn
+          retention-days: 14
+
+  result:
+    # Single stable check name for branch protection across all matrix legs.
+    name: Pinned plugins result
+    needs: [ plan, build ]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require every leg to pass
+        env:
+          PLAN: ${{ needs.plan.result }}
+          BUILD: ${{ needs.build.result }}
+        run: |
+          echo "plan=$PLAN build=$BUILD"
+          test "$PLAN" = success && test "$BUILD" = success

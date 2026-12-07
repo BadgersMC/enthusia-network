@@ -78,9 +78,10 @@ cd enthusia-network
 # Enthusia RoseChat artifact first, then the composite plugins and biomes.
 ./scripts/build-all.sh
 
-# Build the standalone plugins individually (biomes needs Gradle 9.x;
-# the p2wn/wsg138 and donor plugins build from their own repos)
-cd plugins/enthusia-biomes && ./gradlew shadowJar && cd ../..
+# Test and package the pinned standalone plugins (mace-guard, faster-sleep,
+# enthusia-teleport, warzone-duels, enthusia-donor, enthusia-donor-npcs,
+# enthusia-biomes); needs JAVA_HOME_21 and JAVA_HOME_25. See ci/pinned-plugins/README.md.
+python3 scripts/pinned_plugins.py all
 
 # Or use the build script for everything
 ./scripts/build-all.sh
@@ -119,6 +120,8 @@ The pinned source also provides the [Halloween glyph importer](plugins/enthusia-
 `plugins/enthusia-holidays`, `plugins/enthusia-friends` and `plugins/enthusia-express` are pinned to their canonical `FainNeito` repositories. Root `buildAll` runs each plugin's own wrapper through `buildHolidays`, `buildFriends` (Paper 26.2 target) and `buildExpress`, which test and package them. EnthusiaHolidays and EnthusiaFriends are private: CI checks them out with the `ENTHUSIA_PRIVATE_PLUGINS_READ_TOKEN` secret on trusted runs and skips them on fork PRs, as it does EnthusiaDisplay. EnthusiaFriends ships a Paper backend JAR and a Velocity proxy JAR, so the generic backend deploy helper leaves it to manual deployment; it deploys EnthusiaHolidays and EnthusiaExpress.
 
 `enthusia-biomes` uses [paperweight](https://github.com/PaperMC/paperweight) and is also built independently from the root composite.
+
+The `Pinned plugins` workflow (`.github/workflows/pinned-plugins.yml`) runs a separate matrix for enthusia-biomes, mace-guard, faster-sleep, enthusia-teleport, warzone-duels, enthusia-donor and enthusia-donor-npcs. Each leg checks out only its public submodule and verifies the exact gitlink. It then runs the plugin's tests and packaging on the JDK that plugin's build requires, and uploads the JAR plus provenance. It uses no secrets and does not deploy anything, so the private Display gate in `build.yml` cannot block it. Coverage, local commands and dependency blockers (including the biomes wrapper gap) are documented in [`ci/pinned-plugins/README.md`](ci/pinned-plugins/README.md).
 
 `plugins/enthusia-display` pins the reviewed merged standalone source at `1734f4329ecb8cd10203fed162e4c0bc3ae27a72`. Root `buildAll` invokes its standalone backend and proxy tests/JAR tasks through `buildDisplay`, using the freshly built pinned RoseChat API. It requires Python 3 and the patched UnlimitedNameTags 2.0.2 and PlaceholderAPI 2.12.3 compile JARs; set the dependency paths before running the build helpers. CI requires approved URLs and hashes. See [the Display build contract and evidence](ci/enthusia-display/README.md).
 
