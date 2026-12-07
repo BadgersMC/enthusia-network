@@ -22,6 +22,7 @@ on:
       - 'scripts/build-koth.py'
       - 'scripts/build-staff-api.py'
       - 'scripts/build-standalone.py'
+      - 'ci/maven-mirror/**'
       - 'scripts/network-repositories.init.gradle'
       - 'scripts/test_build_standalone.py'
       - 'scripts/build-all.*'
@@ -42,6 +43,7 @@ on:
       - 'scripts/build-koth.py'
       - 'scripts/build-staff-api.py'
       - 'scripts/build-standalone.py'
+      - 'ci/maven-mirror/**'
       - 'scripts/network-repositories.init.gradle'
       - 'scripts/test_build_standalone.py'
       - 'scripts/build-all.*'
@@ -338,6 +340,9 @@ jobs:
           )
 
       - name: Build composite plugins
+        env:
+          # Publicly approved, read-only endpoint only; no credentials passed to fork PRs.
+          ENTHUSIA_LOOHP_MIRROR_URL: ${{ vars.ENTHUSIA_LOOHP_MIRROR_URL }}
         run: ./gradlew -I scripts/network-repositories.init.gradle buildAll -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_21_X64,JAVA_HOME_25_X64
 
       - name: List built JARs

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+  <mirrors>
+    <mirror>
+      <id>enthusia-loohp</id>
+      <name>Approved Enthusia Loohp mirror</name>
+      <url>${env.ENTHUSIA_LOOHP_MIRROR_URL}</url>
+      <mirrorOf>loohp-repo</mirrorOf>
+    </mirror>
+  </mirrors>
+</settings>
