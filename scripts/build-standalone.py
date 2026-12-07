@@ -146,6 +146,11 @@ def build(plugin, clean_only=False):
     provenance.unlink(missing_ok=True)  # failed rebuilds must not retain a success record
     source = pin(plugin)
     env = java_environment(major)
+    if plugin == "interactivechat-discord-addon" and not clean_only:
+        for dependency in ("BlockModelRenderer", "BungeeCord", "BungeeCord-1.10",
+                           "BungeeCord-1.11", "BungeeCord-1.12"):
+            subprocess.run([sys.executable, str(ROOT / "scripts/build-chat-deps.py"), dependency],
+                           cwd=ROOT, env=env, check=True)
     args = command(path, kind, clean_only)
     commands = [args] + ([] if clean_only else followup_commands(plugin))
     with (output / f"{plugin}.log").open("w", encoding="utf-8") as log_file:
