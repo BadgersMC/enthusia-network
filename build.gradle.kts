@@ -1,6 +1,18 @@
 // Root build for enthusia-network monorepo.
 // This file only provides convenience tasks — each plugin builds independently.
 
+val standalonePlugins = listOf("startup-guardian", "discordsrv", "interactivechat-discord-addon", "enthusia-autoclicker")
+standalonePlugins.forEach { plugin ->
+    tasks.register<Exec>("verify-$plugin") {
+        group = "enthusia"
+        commandLine(System.getenv("PYTHON_BIN") ?: "python", "scripts/build-standalone.py", plugin)
+    }
+    tasks.register<Exec>("clean-$plugin") {
+        group = "enthusia"
+        commandLine(System.getenv("PYTHON_BIN") ?: "python", "scripts/build-standalone.py", plugin, "--clean-only")
+    }
+}
+
 val nestedGradle = if (System.getProperty("os.name").startsWith("Windows", ignoreCase = true)) {
     "gradlew.bat"
 } else {
@@ -89,15 +101,29 @@ tasks.register<Exec>("cleanDisplay") {
     commandLine(System.getenv("PYTHON_BIN") ?: "python", "scripts/build-display.py", "--clean-only")
 }
 
+tasks.register<Exec>("buildKoth") {
+    description = "Test pinned KOTH against the real network LumaGuilds artifact and package it"
+    group = "enthusia"
+    dependsOn(gradle.includedBuild("luma-guilds").task(":shadowJar"))
+    commandLine(System.getenv("PYTHON_BIN") ?: "python", "scripts/build-koth.py")
+}
+
+tasks.register<Exec>("cleanKoth") {
+    group = "enthusia"
+    commandLine(System.getenv("PYTHON_BIN") ?: "python", "scripts/build-koth.py", "--clean-only")
+}
+
 tasks.register("buildAll") {
     description = "Build all Enthusia plugins (shadowJar where available)"
     group = "enthusia"
+    dependsOn(standalonePlugins.map { "verify-$it" })
 
     // Order matters: dependencies first, dependents last
     // enthusia-biomes excluded — requires Gradle 9.x (paperweight), build separately
     dependsOn(
         "buildDisplay",
         "buildToiletFlush",
+        "buildKoth",
         "buildHolidays",
         "buildFriends",
         "buildExpress",
@@ -113,10 +139,12 @@ tasks.register("buildAll") {
 tasks.register("cleanAll") {
     description = "Clean all Enthusia plugin builds"
     group = "enthusia"
+    dependsOn(standalonePlugins.map { "clean-$it" })
 
     dependsOn(
         "cleanDisplay",
         "cleanToiletFlush",
+        "cleanKoth",
         "cleanHolidays",
         "cleanFriends",
         "cleanExpress",
