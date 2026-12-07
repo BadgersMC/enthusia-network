@@ -67,3 +67,12 @@
 [submodule "plugins/enthusia-koth"]
 	path = plugins/enthusia-koth
 	url = https://github.com/FainNeito/EnthusiaKOTH.git
+[submodule "plugins/enthusia-holidays"]
+	path = plugins/enthusia-holidays
+	url = https://github.com/FainNeito/EnthusiaHolidays.git
+[submodule "plugins/enthusia-friends"]
+	path = plugins/enthusia-friends
+	url = https://github.com/FainNeito/EnthusiaFriends.git
+[submodule "plugins/enthusia-express"]
+	path = plugins/enthusia-express
+	url = https://github.com/FainNeito/Enthusia-Express.git
