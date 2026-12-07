@@ -1,5 +1,11 @@
 # Integration tasks
 
+- [x] INFRA-004: Reconcile the Express main pin with the authorized production upload evidence.
+  References: REQ-003; docs/express-main-upload-evidence-20261010.md.
+  Evidence: Fetched canonical network main `559bfabc2187ab796a3be889f032383a8041f819` and PR #168 head `d60f4c9aa81e9bd143238d03337b07f373b66b14`; Express gitlink already equals refreshed canonical main `a650216c6e795f900988b05d788de68b9d4a9866`. Preserve the existing pin and add the upload record.
+  SPEAR: Infrastructure documentation skips behavioral prove/engine because no plugin code, build orchestration, runtime imports, or gitlinks change. Use the existing ItemSignature EARS/state helpers with ignored root state. Architecture preserves authoritative source ownership and separates standalone artifact upload from combined-build and activation gates.
+  Verification: EARS and whitespace checks pass; the local uploaded JAR SHA-256 and byte count match the receipt; all gitlinks remain unchanged. Prior PR-head public combined build passed, skipping private Display/Holidays/Friends. New-head hosted verification and trusted private-plugin coverage remain separate gates. No production operations are performed by this update.
+
 - [!] INFRA-020: Add independent CI build/test/package coverage for the seven unverified pinned plugins.
   References: REQ-020; ci/pinned-plugins/README.md.
   Evidence: .github/workflows/pinned-plugins.yml; scripts/pinned_plugins.py; scripts/test_pinned_plugins.py; ci/pinned-plugins/README.md; README.md. Gitlinks unchanged (mace-guard e18093c6, faster-sleep 72cb4aa6, enthusia-teleport c08576ad, warzone-duels 475d245f, enthusia-donor 03fb53b6, enthusia-donor-npcs f6735482, enthusia-biomes 414043a4).
