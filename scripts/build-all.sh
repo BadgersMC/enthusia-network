@@ -133,8 +133,27 @@ fi
 cp "$enthusiamarket_jar" build/compile-api/EnthusiaMarket.jar
 export ENTHUSIAMARKET_JAR="$PWD/build/compile-api/EnthusiaMarket.jar"
 
+echo ">> Publishing Nexus 2.2.0 for Advancements..."
+NEXUS_ADVANCEMENTS_REF="a2775c59dcf0458264224f522e3200bf0890969f"
+NEXUS_JAVA_21="${JAVA_HOME_21_X64:-${JAVA_HOME_21:-${JAVA_HOME:-}}}"
+if [[ -z "$NEXUS_JAVA_21" ]] || ! "$NEXUS_JAVA_21/bin/java" -version 2>&1 | grep -q 'version "21\.'; then
+    echo "Set JAVA_HOME_21_X64 or JAVA_HOME_21 to a JDK 21 installation." >&2
+    exit 1
+fi
+if [ ! -d "$DEPS_DIR/nexus-2.2.0/.git" ]; then
+    git clone https://github.com/BadgersMC/Nexus.git "$DEPS_DIR/nexus-2.2.0"
+fi
+git -C "$DEPS_DIR/nexus-2.2.0" fetch origin "$NEXUS_ADVANCEMENTS_REF"
+git -C "$DEPS_DIR/nexus-2.2.0" checkout --detach "$NEXUS_ADVANCEMENTS_REF"
+test "$(git -C "$DEPS_DIR/nexus-2.2.0" rev-parse HEAD)" = "$NEXUS_ADVANCEMENTS_REF"
+(
+    cd "$DEPS_DIR/nexus-2.2.0"
+    chmod +x gradlew
+    JAVA_HOME="$NEXUS_JAVA_21" PATH="$NEXUS_JAVA_21/bin:$PATH" ./gradlew :nexus-core:publishToMavenLocal :nexus-paper:publishToMavenLocal --no-daemon
+)
+
 echo ">> Building composite plugins..."
-./gradlew buildAll
+./gradlew -I scripts/network-repositories.init.gradle buildAll
 
 echo ">> Building enthusia-biomes..."
 (

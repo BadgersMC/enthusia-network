@@ -165,8 +165,39 @@ copy /Y "%ENTHUSIAMARKET_JAR%" "build\compile-api\EnthusiaMarket.jar" >nul
 if errorlevel 1 goto :fail
 set "ENTHUSIAMARKET_JAR=%CD%\build\compile-api\EnthusiaMarket.jar"
 
+echo ^>^> Publishing Nexus 2.2.0 for Advancements...
+set "NEXUS_ADVANCEMENTS_REF=a2775c59dcf0458264224f522e3200bf0890969f"
+set "NEXUS_JAVA_21=%JAVA_HOME_21_X64%"
+if not defined NEXUS_JAVA_21 set "NEXUS_JAVA_21=%JAVA_HOME_21%"
+if not defined NEXUS_JAVA_21 set "NEXUS_JAVA_21=%JAVA_HOME%"
+if not defined NEXUS_JAVA_21 goto :fail
+"%NEXUS_JAVA_21%\bin\java.exe" -version 2>&1 | findstr /R /C:"version .*21[.]" >nul
+if errorlevel 1 (
+    echo Set JAVA_HOME_21_X64 or JAVA_HOME_21 to a JDK 21 installation.
+    goto :fail
+)
+if not exist "%DEPS_DIR%\nexus-2.2.0\.git" (
+    git clone https://github.com/BadgersMC/Nexus.git "%DEPS_DIR%\nexus-2.2.0"
+    if errorlevel 1 goto :fail
+)
+git -C "%DEPS_DIR%\nexus-2.2.0" fetch origin %NEXUS_ADVANCEMENTS_REF%
+if errorlevel 1 goto :fail
+git -C "%DEPS_DIR%\nexus-2.2.0" checkout --detach %NEXUS_ADVANCEMENTS_REF%
+if errorlevel 1 goto :fail
+for /f %%H in ('git -C "%DEPS_DIR%\nexus-2.2.0" rev-parse HEAD') do set "NEXUS_ACTUAL_REF=%%H"
+if not "!NEXUS_ACTUAL_REF!"=="%NEXUS_ADVANCEMENTS_REF%" goto :fail
+pushd "%DEPS_DIR%\nexus-2.2.0"
+setlocal
+set "JAVA_HOME=%NEXUS_JAVA_21%"
+set "PATH=%JAVA_HOME%\bin;%PATH%"
+call gradlew.bat :nexus-core:publishToMavenLocal :nexus-paper:publishToMavenLocal --no-daemon
+set "STEP_ERROR=!ERRORLEVEL!"
+endlocal & set "STEP_ERROR=%STEP_ERROR%"
+popd
+if not "!STEP_ERROR!"=="0" goto :fail
+
 echo ^>^> Building composite plugins...
-call gradlew.bat buildAll
+call gradlew.bat -I scripts/network-repositories.init.gradle buildAll
 if errorlevel 1 goto :fail
 
 echo ^>^> Building enthusia-biomes...
