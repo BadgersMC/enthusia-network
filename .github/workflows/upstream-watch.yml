@@ -8,7 +8,7 @@ name: Upstream watch
 #
 # IMPORTANT: "true upstream" is NOT always the .gitmodules URL. Several
 # submodules point at BadgersMC forks of wsg138 repos (diary-keeper,
-# enthusia-commend, enthusia-currency). The matrix below is the authoritative
+# enthusia-currency). The matrix below is the authoritative
 # upstream mapping; update it when repos move.
 
 on:
@@ -31,6 +31,26 @@ jobs:
             repo: FainNeito/EnthusiaArmorStands
             branch: main
             label: 'upstream:enthusia-armorstands'
+          - name: enthusia-autoclicker
+            repo: wsg138/EnthusiaAutoClicker
+            branch: main
+            label: 'upstream:enthusia-autoclicker'
+          - name: startup-guardian
+            repo: wsg138/StartupGuardian
+            branch: main
+            label: 'upstream:startup-guardian'
+          - name: discordsrv
+            repo: FainNeito/DiscordSRV
+            branch: master
+            label: 'upstream:discordsrv'
+          - name: interactivechat
+            repo: BadgersMC/InteractiveChat
+            branch: master
+            label: 'upstream:interactivechat'
+          - name: interactivechat-discord-addon
+            repo: BadgersMC/InteractiveChat-DiscordSRV-Addon
+            branch: master
+            label: 'upstream:interactivechat-discord-addon'
           - name: enthusia-display
             repo: FainNeito/EnthusiaDisplay
             branch: main
@@ -43,6 +63,10 @@ jobs:
             repo: FainNeito/ItemSignature
             branch: main
             label: 'upstream:enthusia-signature'
+          - name: enthusia-koth
+            repo: FainNeito/EnthusiaKOTH
+            branch: main
+            label: 'upstream:enthusia-koth'
           - name: luma-guilds
             repo: BadgersMC/LumaGuilds
             branch: main
