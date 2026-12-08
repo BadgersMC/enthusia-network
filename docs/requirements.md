@@ -61,3 +61,9 @@ Traceability: renumbered from PR #171 REQ-004 during the 2026-12-07 reconciliati
 
 ### REQ-009 - Automatic config update release pin
 WHEN the network builds EnthusiaSignature THE SYSTEM SHALL use reviewed merged release 1.3.5 with missing-setting persistence, exact stock-help migration, custom-value preservation and the existing test-enabled build path.
+
+### REQ-031 — EnthusiaArmorStands integration
+
+WHEN the network build runs THE SYSTEM SHALL verify and package the merged EnthusiaArmorStands submodule with its regression tests enabled and preserve all existing plugin pins.
+
+Acceptance: `plugins/enthusia-armorstands` pins private `FainNeito/EnthusiaArmorStands` commit `bb03231483b007375f792de660cc4f959c1c2300`. Unix and Windows helpers and trusted CI invoke `mvn -B -ntp clean verify` on Java 25. Trusted CI fails explicitly if private source access is unavailable; fork CI reports its incomplete private coverage. Upstream watch follows the same repository and private-read credential. This build integration neither deploys nor grants production permissions.
