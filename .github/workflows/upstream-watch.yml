@@ -39,8 +39,12 @@ jobs:
             repo: FainNeito/DiscordSRV
             branch: master
             label: 'upstream:discordsrv'
+          - name: interactivechat
+            repo: BadgersMC/InteractiveChat
+            branch: master
+            label: 'upstream:interactivechat'
           - name: interactivechat-discord-addon
-            repo: FainNeito/InteractiveChat-DiscordSRV-Addon
+            repo: BadgersMC/InteractiveChat-DiscordSRV-Addon
             branch: master
             label: 'upstream:interactivechat-discord-addon'
           - name: enthusia-display

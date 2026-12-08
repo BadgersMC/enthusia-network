@@ -29,8 +29,9 @@ Built on the work of **[BadgersMC](https://github.com/BadgersMC)**, **[wsg138 (p
 ### Standalone operational and Discord builds
 
 The network also pins [StartupGuardian](https://github.com/wsg138/StartupGuardian),
-[the owner DiscordSRV fork](https://github.com/FainNeito/DiscordSRV), and
-[the owner InteractiveChat Discord add-on fork](https://github.com/FainNeito/InteractiveChat-DiscordSRV-Addon).
+[the owner DiscordSRV fork](https://github.com/FainNeito/DiscordSRV),
+[InteractiveChat](https://github.com/BadgersMC/InteractiveChat), and
+[its Discord add-on](https://github.com/BadgersMC/InteractiveChat-DiscordSRV-Addon).
 It also pins [EnthusiaAutoClicker](https://github.com/wsg138/EnthusiaAutoClicker)
 and builds **only `server-plugin/`**, with Java 21 Maven clean verify, PMD and
 public API packaging checks. The client mod is not a backend plugin.
@@ -43,8 +44,12 @@ On Windows, use a short checkout path or enable Git's `core.longpaths` for the
 recursive checkout: the add-on contains long Java package/file names.
 
 These are backend artifacts, not proxy replacements, and are excluded from the
-automatic deployment helper. The add-on targets InteractiveChat 2026.1.2.0;
-backend/proxy compatibility and actual Discord/client visibility, item images
+automatic deployment helper. The chat pair targets Minecraft 26.2 and 26.3 on Java 25.
+Run `python scripts/build-standalone.py interactivechat-discord-addon` to build
+the pinned InteractiveChat provider first and verify the add-on against it.
+The helper verifies the vendored PlatformScheduler checksums and records both
+source commits, artifact hashes and proof counts.
+Backend/proxy compatibility and actual Discord/client visibility, item images
 and chat presentation require separate staging acceptance. Existing private
 build gates remain in force. See [architecture and delivery boundaries](docs/implementation.md).
 

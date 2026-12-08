@@ -212,6 +212,9 @@ popd
 if not "!STEP_ERROR!"=="0" goto :fail
 
 echo.
+python scripts\build-standalone.py interactivechat-discord-addon
+if errorlevel 1 goto :fail
+
 echo === Build Complete ===
 exit /b 0
 
