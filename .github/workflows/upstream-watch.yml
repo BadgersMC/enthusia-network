@@ -8,7 +8,7 @@ name: Upstream watch
 #
 # IMPORTANT: "true upstream" is NOT always the .gitmodules URL. Several
 # submodules point at BadgersMC forks of wsg138 repos (diary-keeper,
-# enthusia-commend, enthusia-currency). The matrix below is the authoritative
+# enthusia-currency). The matrix below is the authoritative
 # upstream mapping; update it when repos move.
 
 on:
@@ -27,6 +27,30 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - name: enthusia-armorstands
+            repo: FainNeito/EnthusiaArmorStands
+            branch: main
+            label: 'upstream:enthusia-armorstands'
+          - name: enthusia-autoclicker
+            repo: wsg138/EnthusiaAutoClicker
+            branch: main
+            label: 'upstream:enthusia-autoclicker'
+          - name: startup-guardian
+            repo: wsg138/StartupGuardian
+            branch: main
+            label: 'upstream:startup-guardian'
+          - name: discordsrv
+            repo: FainNeito/DiscordSRV
+            branch: master
+            label: 'upstream:discordsrv'
+          - name: interactivechat
+            repo: BadgersMC/InteractiveChat
+            branch: master
+            label: 'upstream:interactivechat'
+          - name: interactivechat-discord-addon
+            repo: BadgersMC/InteractiveChat-DiscordSRV-Addon
+            branch: master
+            label: 'upstream:interactivechat-discord-addon'
           - name: enthusia-display
             repo: FainNeito/EnthusiaDisplay
             branch: main
@@ -39,6 +63,10 @@ jobs:
             repo: FainNeito/ItemSignature
             branch: main
             label: 'upstream:enthusia-signature'
+          - name: enthusia-koth
+            repo: FainNeito/EnthusiaKOTH
+            branch: main
+            label: 'upstream:enthusia-koth'
           - name: luma-guilds
             repo: BadgersMC/LumaGuilds
             branch: main
@@ -125,6 +153,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DISPLAY_READ_TOKEN: ${{ secrets.ENTHUSIADISPLAY_READ_TOKEN }}
+          ARMORSTANDS_READ_TOKEN: ${{ secrets.ENTHUSIAARMORSTANDS_READ_TOKEN }}
           REPO: ${{ matrix.repo }}
           BRANCH: ${{ matrix.branch }}
           LABEL: ${{ matrix.label }}
@@ -141,7 +170,13 @@ jobs:
           pshort=${pinned:0:7}
 
           # Latest commit on the upstream branch
-          if [ "$NAME" = "enthusia-display" ]; then
+          if [ "$NAME" = "enthusia-armorstands" ]; then
+            if [ -z "$ARMORSTANDS_READ_TOKEN" ]; then
+              echo "::error::ENTHUSIAARMORSTANDS_READ_TOKEN is required to inspect the private ArmorStands upstream"
+              exit 1
+            fi
+            commit=$(GH_TOKEN="$ARMORSTANDS_READ_TOKEN" gh api "repos/$REPO/commits/$BRANCH")
+          elif [ "$NAME" = "enthusia-display" ]; then
             if [ -z "$DISPLAY_READ_TOKEN" ]; then
               echo "::error::ENTHUSIADISPLAY_READ_TOKEN is required to inspect the private Display upstream"
               exit 1
@@ -205,7 +240,9 @@ jobs:
           filelist=""
           if [ "$pshort" != "$short" ]; then
             compare="https://github.com/$REPO/compare/$pinned...$sha"
-            if [ "$NAME" = "enthusia-display" ]; then
+            if [ "$NAME" = "enthusia-armorstands" ]; then
+              cmp=$(GH_TOKEN="$ARMORSTANDS_READ_TOKEN" gh api "repos/$REPO/compare/$pinned...$sha" 2>/dev/null || echo '{}')
+            elif [ "$NAME" = "enthusia-display" ]; then
               cmp=$(GH_TOKEN="$DISPLAY_READ_TOKEN" gh api "repos/$REPO/compare/$pinned...$sha" 2>/dev/null || echo '{}')
             else
               cmp=$(gh api "repos/$REPO/compare/$pinned...$sha" 2>/dev/null || echo '{}')
