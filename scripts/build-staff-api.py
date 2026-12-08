@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "build/deps/enthusia-staff"
@@ -33,6 +34,11 @@ def main():
             if not jar.name.endswith(("-sources.jar", "-javadoc.jar"))]
     if len(jars) != 1:
         raise ValueError("Expected exactly one freshly built moderation API JAR")
+    with zipfile.ZipFile(jars[0]) as archive:
+        for name in ("PunishmentLifecyclePlatform", "PunishmentLifecycleCursor", "PunishmentLifecycleEvent",
+                     "PunishmentLifecyclePage", "PunishmentLifecycleSource", "PunishmentCategory"):
+            if "net/enthusia/staff/moderation/api/" + name + ".class" not in archive.namelist():
+                raise ValueError("Built JAR lacks the required lifecycle API: " + name)
     target = ROOT / "plugins/luma-guilds/libs/EnthusiaStaff-moderation-api.jar"
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(jars[0], target)

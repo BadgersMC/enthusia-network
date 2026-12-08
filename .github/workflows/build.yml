@@ -19,6 +19,7 @@ on:
       - 'ci/rosechat/**'
       - 'ci/enthusia-display/**'
       - 'ci/enthusia-armorstands/**'
+      - 'docs/holiday-release-20261017.md'
       - 'scripts/build-display.py'
       - 'scripts/build-koth.py'
       - 'scripts/build-staff-api.py'
@@ -40,6 +41,7 @@ on:
       - 'ci/rosechat/**'
       - 'ci/enthusia-display/**'
       - 'ci/enthusia-armorstands/**'
+      - 'docs/holiday-release-20261017.md'
       - 'scripts/build-display.py'
       - 'scripts/build-koth.py'
       - 'scripts/build-staff-api.py'
@@ -66,9 +68,9 @@ jobs:
       NEXUS_REF: 057836befb9e35aa252cf90104030ec86f28b33f
       USE_MAVEN_LOCAL_NEXUS: 'true'
       COMBATLOGX_API_REF: 4812e85af1264ebb27da481b9d9cbf8de0956e53
-      # Fork PRs cannot receive the private Display read token. Build the public
-      # monorepo there and reserve full Display validation for trusted runs.
-      ENTHUSIADISPLAY_SKIP: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
+      # Fork repositories and cross-repository PRs cannot receive the canonical
+      # private Display token. Keep canonical trusted runs subject to that gate.
+      ENTHUSIADISPLAY_SKIP: ${{ github.event.repository.fork || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) }}
       ENTHUSIAARMORSTANDS_SKIP: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
       # EnthusiaHolidays and EnthusiaFriends are private for the same reason.
       ENTHUSIA_PRIVATE_PLUGINS_SKIP: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
