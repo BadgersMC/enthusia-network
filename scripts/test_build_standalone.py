@@ -11,6 +11,27 @@ SPEC.loader.exec_module(standalone)
 
 
 class StandaloneBuildTest(unittest.TestCase):
+
+    def test_chat_artifacts_require_exact_modern_adapters(self):
+        for plugin, namespace in (
+            ("interactivechat", "interactivechat"),
+            ("interactivechat-discord-addon", "interactivechatdiscordsrvaddon"),
+        ):
+            with self.subTest(plugin=plugin), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "plugin.jar"
+                prefix = f"com/loohp/{namespace}/nms/"
+                with zipfile.ZipFile(path, "w") as archive:
+                    archive.writestr(prefix + "V26_2.class", "")
+                with self.assertRaisesRegex(ValueError, "Unexpected .* adapters"):
+                    standalone.verify_packaging(path, plugin)
+                with zipfile.ZipFile(path, "a") as archive:
+                    archive.writestr(prefix + "V26_3.class", "")
+                standalone.verify_packaging(path, plugin)
+                with zipfile.ZipFile(path, "a") as archive:
+                    archive.writestr(prefix + "V26_1.class", "")
+                with self.assertRaisesRegex(ValueError, "Unexpected .* adapters"):
+                    standalone.verify_packaging(path, plugin)
+
     def test_autoclicker_selects_server_plugin_not_client_root(self):
         self.assertEqual(standalone.project_path("enthusia-autoclicker"),
                          standalone.ROOT / "plugins/enthusia-autoclicker/server-plugin")
