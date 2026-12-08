@@ -83,6 +83,20 @@ ID reconciliation (2026-12-07): merging main b422c93 (PR #168) into PR #171 kept
   SPEAR: Infrastructure documentation skips behavioral prove/engine because no plugin code, build orchestration, runtime imports, or gitlinks change. Use the existing ItemSignature EARS/state helpers with ignored root state. Architecture preserves authoritative source ownership and separates standalone artifact upload from combined-build and activation gates.
   Verification: EARS and whitespace checks pass; the local uploaded JAR SHA-256 and byte count match the receipt; all gitlinks remain unchanged. Prior PR-head public combined build passed, skipping private Display/Holidays/Friends. New-head hosted verification and trusted private-plugin coverage remain separate gates. No production operations are performed by this update.
 
+- [x] INFRA-030: Pin the requested canonical Commend main source.
+  References: REQ-030; docs/commend-main-pin-verification.md.
+  SPEAR: spec selects the exact merged source and canonical repository; prove
+  checks the old pin and fresh checkout behavior. Behavioral red/green and
+  engine changes do not apply to an immutable infrastructure pin. Architecture
+  retains the wildcard companion JAR contract and every other plugin pin.
+  Refine: canonical source checks and pin/requirements validation are recorded
+  in the verification document; combined hosted CI remains a separate gate.
+  Local Maven clean verify passes: 248 discovered, 241 executed, zero failures
+  or errors; seven Linux-only filesystem cases are disabled on Windows.
+  Canonical PMD generation, EARS validation and whitespace checks pass.
+  The portable state helper records infrastructure spec -> arch -> refine;
+  no artificial behavioral red/green result was recorded.
+
 - [x] INFRA-002: Pin merged Halloween asset tooling and verify it in network builds.
   References: REQ-002; docs/implementation.md, EnthusiaSignature.
   Evidence: FainNeito/ItemSignature PR #4, merged commit `2e60f42d29d67dc610d16d6564b2251e58731a13`; tools/resourcepack/test_prepare_halloween.py; resourcepack/halloween/requirements.txt; scripts/build-all.sh; scripts/build-all.bat; .github/workflows/build.yml.
