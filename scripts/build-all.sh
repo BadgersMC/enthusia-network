@@ -167,6 +167,8 @@ echo ">> Building enthusia-biomes..."
 )
 
 echo
+python3 scripts/build-standalone.py interactivechat-discord-addon
+
 echo "=== Build Complete ==="
 echo "JARs:"
 find plugins -type f \( -path "*/build/libs/*.jar" -o -path "*/target/*.jar" \) \

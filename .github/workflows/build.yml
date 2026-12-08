@@ -190,6 +190,20 @@ jobs:
       - name: Verify standalone build guards
         run: python -m unittest discover -s scripts -p 'test_build_standalone.py' -v
 
+      - name: Build pinned InteractiveChat and Discord add-on
+        run: python scripts/build-standalone.py interactivechat-discord-addon
+
+      - name: Upload verified chat plugins
+        uses: actions/upload-artifact@v4
+        with:
+          name: modern-interactivechat
+          if-no-files-found: error
+          path: |
+            plugins/interactivechat/common/target/InteractiveChat-2026.1.3.0.1.jar
+            plugins/interactivechat-discord-addon/common/target/InteractiveChatDiscordSrvAddon-2026.1.2.0.1.jar
+            build/standalone/interactivechat.json
+            build/standalone/interactivechat-discord-addon.json
+
       - name: Stage EnthusiaPlaytime API for LumaGuilds
         run: |
           set -euo pipefail

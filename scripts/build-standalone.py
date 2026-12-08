@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify pinned independent builds. Never install, publish or operate on servers."""
+"""Verify pinned independent builds. Build pinned sources and record artifact provenance."""
 import argparse
 import hashlib
 import json
@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PLUGINS = {
     "startup-guardian": (21, "maven", "target/StartupGuardian.jar"),
     "discordsrv": (25, "gradle", "build/libs/DiscordSRV-*.jar"),
+    "interactivechat": (25, "maven", "common/target/InteractiveChat-*.jar"),
     "interactivechat-discord-addon": (25, "maven", "common/target/InteractiveChatDiscordSrvAddon-*.jar"),
     "enthusia-autoclicker": (21, "maven", "target/EnthusiaServerAutoClicker.jar"),
 }
@@ -36,6 +37,15 @@ def followup_commands(plugin):
 
 
 def verify_packaging(path, plugin):
+    if plugin in {"interactivechat", "interactivechat-discord-addon"}:
+        namespace = "interactivechat" if plugin == "interactivechat" else "interactivechatdiscordsrvaddon"
+        prefix = f"com/loohp/{namespace}/nms/"
+        with zipfile.ZipFile(path) as archive:
+            adapters = {name for name in archive.namelist()
+                        if re.fullmatch(re.escape(prefix) + r"V[0-9_]+\.class", name)}
+        if adapters != {prefix + "V26_2.class", prefix + "V26_3.class"}:
+            raise ValueError(f"Unexpected {plugin} adapters: {sorted(adapters)}")
+        return
     if plugin != "enthusia-autoclicker":
         return
     with zipfile.ZipFile(path) as archive:
@@ -98,6 +108,11 @@ def command(path, kind, clean_only=False):
 
 
 def evidence(path, plugin, log):
+    if plugin == "interactivechat":
+        checks = re.search(r"(\d+) modern-version checks passed", log)
+        if not checks or int(checks[1]) == 0:
+            raise ValueError("Missing executed InteractiveChat version proof")
+        return {"version_checks": int(checks[1])}
     if plugin == "interactivechat-discord-addon":
         patterns = {
             "item_name_checks": r"Passed (\d+) Discord item-name checks",
@@ -145,9 +160,33 @@ def build(plugin, clean_only=False):
     provenance = output / f"{plugin}.json"
     provenance.unlink(missing_ok=True)  # failed rebuilds must not retain a success record
     source = pin(plugin)
+    provider = None
+    if plugin == "interactivechat-discord-addon" and not clean_only:
+        provider = build("interactivechat")
     env = java_environment(major)
     args = command(path, kind, clean_only)
     commands = [args] + ([] if clean_only else followup_commands(plugin))
+    if plugin == "interactivechat" and not clean_only:
+        args[-1] = "install"
+        vendor = path / "ci/vendor/platformscheduler"
+        for line in (vendor / "SHA256SUMS").read_text(encoding="ascii").splitlines():
+            digest, name = line.split()
+            if hashlib.sha256((vendor / name).read_bytes()).hexdigest() != digest:
+                raise ValueError(f"PlatformScheduler checksum mismatch: {name}")
+        install = [args[0], "-B", "-ntp", "org.apache.maven.plugins:maven-install-plugin:3.1.4:install-file",
+                   f"-Dfile={vendor / 'PlatformScheduler-1.0.0.jar'}",
+                   f"-DpomFile={vendor / 'PlatformScheduler-1.0.0.pom'}"]
+        api = Path.home() / ".m2/repository/org/spigotmc/spigot-api/26.2-R0.1-SNAPSHOT/spigot-api-26.2-R0.1-SNAPSHOT.jar"
+        proof = output / "interactivechat-version-proof"
+        proof.mkdir(exist_ok=True)
+        jdk = Path(env["JAVA_HOME"]) / "bin"
+        suffix = ".exe" if os.name == "nt" else ""
+        commands = [install, args,
+                    [str(jdk / f"javac{suffix}"), "-cp", str(api), "-d", str(proof),
+                     "common/src/main/java/com/loohp/interactivechat/utils/MCVersion.java",
+                     "scripts/ModernVersionProof.java"],
+                    [str(jdk / f"java{suffix}"), "-cp", os.pathsep.join(map(str, (proof, api))),
+                     "ModernVersionProof"]]
     with (output / f"{plugin}.log").open("w", encoding="utf-8") as log_file:
         for invocation in commands:
             with subprocess.Popen(invocation, cwd=path, env=env, stdout=subprocess.PIPE,
@@ -163,8 +202,13 @@ def build(plugin, clean_only=False):
         result = {"source_commit": source, "java": major, "command": args, "commands": commands,
                   "evidence": evidence(path, plugin, (output / f"{plugin}.log").read_text(encoding="utf-8")),
                   "artifact": artifact(path, pattern, plugin)}
+        if provider:
+            if pin("interactivechat") != provider["source_commit"]:
+                raise ValueError("InteractiveChat provider changed during add-on verification")
+            result["provider"] = {key: provider[key] for key in ("source_commit", "artifact")}
         provenance.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(result, indent=2))
+        return result
 
 
 if __name__ == "__main__":
