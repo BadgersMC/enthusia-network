@@ -129,3 +129,10 @@ Wand follow-up (2026-10-09): REQ-004 pin advances to merged KOTH PR #10 (`fea6eb
 
 - [ ] INFRA-029: Resolve the pinned Advancements Nexus 2.2.0 dependency from source rather than JitPack.
   Evidence: run 38085133850 failed resolving both historical Nexus coordinates after Frengor returned 503. Nexus v2.2.0 commit a2775c59dcf0458264224f522e3200bf0890969f published both native Maven modules successfully on JDK 21; Gradle 9.1.0 included-build offline dependencyInsight selected both exact net.badgersmc modules and passed. Existing 2.3.0 publication remains unchanged. Local standalone helper tests 16/16 and Bash syntax check passed. Full composite build and hosted CI remain gates.
+
+- [x] INFRA-009: Pin merged EnthusiaSignature 1.3.5 config update release.
+  References: REQ-009; docs/implementation.md, EnthusiaSignature.
+  Evidence: FainNeito/ItemSignature PR #9 merged ab811962defb267e19045c38207e4c5c7e58297d; 90-test clean verify and passing PR checks; plugin ConfigUpdateTest and TESTING.md; existing Maven CI/helper build paths.
+  SPEAR: infrastructure-only pin/docs update; prove/engine do not apply, plugin behavioral proof is in TDD-019 upstream. Preserve all other pins. Hosted combined build and canonical merge remain delivery gates; no production JAR/config/restart changes from this pin task.
+
+  Verification: clean merged plugin checkout passed Maven clean verify (90 tests, zero failures/errors/skips); EARS passed; only the signature gitlink changed. Combined hosted checks and canonical pin merge remain pending.

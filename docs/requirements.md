@@ -58,3 +58,6 @@ WHEN a real LoreItems provider JAR is supplied THE SYSTEM SHALL run the pinned K
 Acceptance: `ENTHUSIA_LORE_API_JAR` enables `actualLoreApiTest`; absence is explicitly reported as omitted verification, never as passing provider acceptance. An unmerged companion test artifact is not a canonical release dependency. Existing Guilds checks and plugin pins remain required.
 
 Traceability: renumbered from PR #171 REQ-004 during the 2026-12-07 reconciliation with main.
+
+### REQ-009 - Automatic config update release pin
+WHEN the network builds EnthusiaSignature THE SYSTEM SHALL use reviewed merged release 1.3.5 with missing-setting persistence, exact stock-help migration, custom-value preservation and the existing test-enabled build path.
