@@ -13,6 +13,14 @@ set "DEPS_DIR=%CD%\build\deps"
 
 echo === Enthusia Network Build ===
 
+echo ^>^> Verifying EnthusiaArmorStands (including permission and protection regressions)...
+pushd "plugins\enthusia-armorstands"
+if errorlevel 1 goto :fail
+call mvn -B -ntp clean verify
+set "STEP_ERROR=!ERRORLEVEL!"
+popd
+if not "!STEP_ERROR!"=="0" goto :fail
+
 if "%1"=="--clean" (
     echo ^>^> Cleaning composite builds...
     call gradlew.bat cleanAll
@@ -110,11 +118,9 @@ if not defined ROSECHAT_JAR (
 copy /Y "%ROSECHAT_JAR%" "plugins\luma-guilds\libs\RoseChat-RC-2.jar" >nul
 set "ENTHUSIADISPLAY_ROSECHAT_BUILT=true"
 
-echo ^>^> Building pinned Staff lifecycle API for LumaGuilds...
-python scripts\build-guild-staff-api.py
-if errorlevel 1 goto :fail
-
 echo ^>^> Building LumaGuilds 3 core artifact...
+python scripts/build-staff-api.py
+if errorlevel 1 goto :fail
 pushd "plugins\luma-guilds"
 call gradlew.bat shadowJar --no-daemon
 set "STEP_ERROR=!ERRORLEVEL!"
@@ -126,6 +132,12 @@ if not defined LUMAGUILDS_JAR (
     echo LumaGuilds build produced no shaded jar
     goto :fail
 )
+
+rem Keep dependent compiler input stable while the composite rewrites its output.
+if not exist "build\compile-api" mkdir "build\compile-api"
+copy /Y "%LUMAGUILDS_JAR%" "build\compile-api\LumaGuilds.jar" >nul
+if errorlevel 1 goto :fail
+set "LUMAGUILDS_JAR=%CD%\build\compile-api\LumaGuilds.jar"
 
 echo ^>^> Publishing Nexus 2.3.0 dependency locally...
 if not exist "%DEPS_DIR%\nexus\.git" (
@@ -157,8 +169,43 @@ if not defined ENTHUSIAMARKET_JAR (
     goto :fail
 )
 
+copy /Y "%ENTHUSIAMARKET_JAR%" "build\compile-api\EnthusiaMarket.jar" >nul
+if errorlevel 1 goto :fail
+set "ENTHUSIAMARKET_JAR=%CD%\build\compile-api\EnthusiaMarket.jar"
+
+echo ^>^> Publishing Nexus 2.2.0 for Advancements...
+set "NEXUS_ADVANCEMENTS_REF=a2775c59dcf0458264224f522e3200bf0890969f"
+set "NEXUS_JAVA_21=%JAVA_HOME_21_X64%"
+if not defined NEXUS_JAVA_21 set "NEXUS_JAVA_21=%JAVA_HOME_21%"
+if not defined NEXUS_JAVA_21 set "NEXUS_JAVA_21=%JAVA_HOME%"
+if not defined NEXUS_JAVA_21 goto :fail
+"%NEXUS_JAVA_21%\bin\java.exe" -version 2>&1 | findstr /R /C:"version .*21[.]" >nul
+if errorlevel 1 (
+    echo Set JAVA_HOME_21_X64 or JAVA_HOME_21 to a JDK 21 installation.
+    goto :fail
+)
+if not exist "%DEPS_DIR%\nexus-2.2.0\.git" (
+    git clone https://github.com/BadgersMC/Nexus.git "%DEPS_DIR%\nexus-2.2.0"
+    if errorlevel 1 goto :fail
+)
+git -C "%DEPS_DIR%\nexus-2.2.0" fetch origin %NEXUS_ADVANCEMENTS_REF%
+if errorlevel 1 goto :fail
+git -C "%DEPS_DIR%\nexus-2.2.0" checkout --detach %NEXUS_ADVANCEMENTS_REF%
+if errorlevel 1 goto :fail
+for /f %%H in ('git -C "%DEPS_DIR%\nexus-2.2.0" rev-parse HEAD') do set "NEXUS_ACTUAL_REF=%%H"
+if not "!NEXUS_ACTUAL_REF!"=="%NEXUS_ADVANCEMENTS_REF%" goto :fail
+pushd "%DEPS_DIR%\nexus-2.2.0"
+setlocal
+set "JAVA_HOME=%NEXUS_JAVA_21%"
+set "PATH=%JAVA_HOME%\bin;%PATH%"
+call gradlew.bat :nexus-core:publishToMavenLocal :nexus-paper:publishToMavenLocal --no-daemon
+set "STEP_ERROR=!ERRORLEVEL!"
+endlocal & set "STEP_ERROR=%STEP_ERROR%"
+popd
+if not "!STEP_ERROR!"=="0" goto :fail
+
 echo ^>^> Building composite plugins...
-call gradlew.bat buildAll
+call gradlew.bat -I scripts/network-repositories.init.gradle buildAll
 if errorlevel 1 goto :fail
 
 echo ^>^> Building enthusia-biomes...
@@ -173,6 +220,9 @@ popd
 if not "!STEP_ERROR!"=="0" goto :fail
 
 echo.
+python scripts\build-standalone.py interactivechat-discord-addon
+if errorlevel 1 goto :fail
+
 echo === Build Complete ===
 exit /b 0
 

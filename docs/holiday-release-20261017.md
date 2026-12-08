@@ -11,7 +11,7 @@ The owner approved the merged Tags fork as the temporary release source on 17 Oc
 
 | Component | Approved repository | Commit | Build |
 |---|---|---|---|
-| Tags | FainNeito/EnthusiaTags | a2d7d9e1f2cd5e5732717a8bc35de56baf1be3da | Network gitlink; merged fork main, contains prior 111d95a and parent 28048ca |
+| Tags | FainNeito/EnthusiaTags | 6d1acc9b72c81cb375402bb22f30be4beb688668 | Network gitlink; merged fork main, descends from a2d7d9e and parent 28048ca |
 | Renderer | BadgersMC/EnthusiaAdvancements | 01fac426152737c76cd4d2e570e07a33dde99798 | Network gitlink; canonical merged |
 | Guilds | BadgersMC/LumaGuilds | 283d75f1e1016d415aa5afdfac840252f0391846 | Network gitlink; canonical v3.0.39 |
 | Holidays | FainNeito/EnthusiaHolidays | d07390924de3a953a0685958325de6cf24e85d8d | Standalone canonical Gradle build; merged PR29 |

@@ -30,7 +30,7 @@
 	url = https://github.com/FainNeito/EnthusiaTags.git
 [submodule "plugins/enthusia-commend"]
 	path = plugins/enthusia-commend
-	url = https://github.com/BadgersMC/EnthusiaCommend.git
+	url = https://github.com/wsg138/EnthusiaCommend.git
 [submodule "plugins/diary-keeper"]
 	path = plugins/diary-keeper
 	url = https://github.com/BadgersMC/DiaryKeeper.git
@@ -64,6 +64,12 @@
 [submodule "plugins/enthusia-toilet-flush"]
 	path = plugins/enthusia-toilet-flush
 	url = https://github.com/BadgersMC/EnthusiaToiletFlush.git
+[submodule "plugins/enthusia-armorstands"]
+	path = plugins/enthusia-armorstands
+	url = https://github.com/FainNeito/EnthusiaArmorStands.git
+[submodule "plugins/enthusia-koth"]
+	path = plugins/enthusia-koth
+	url = https://github.com/FainNeito/EnthusiaKOTH.git
 [submodule "plugins/enthusia-holidays"]
 	path = plugins/enthusia-holidays
 	url = https://github.com/FainNeito/EnthusiaHolidays.git
@@ -73,3 +79,18 @@
 [submodule "plugins/enthusia-express"]
 	path = plugins/enthusia-express
 	url = https://github.com/FainNeito/Enthusia-Express.git
+[submodule "plugins/startup-guardian"]
+	path = plugins/startup-guardian
+	url = https://github.com/wsg138/StartupGuardian.git
+[submodule "plugins/discordsrv"]
+	path = plugins/discordsrv
+	url = https://github.com/FainNeito/DiscordSRV.git
+[submodule "plugins/interactivechat-discord-addon"]
+	path = plugins/interactivechat-discord-addon
+	url = https://github.com/BadgersMC/InteractiveChat-DiscordSRV-Addon.git
+[submodule "plugins/enthusia-autoclicker"]
+	path = plugins/enthusia-autoclicker
+	url = https://github.com/wsg138/EnthusiaAutoClicker.git
+[submodule "plugins/interactivechat"]
+	path = plugins/interactivechat
+	url = https://github.com/BadgersMC/InteractiveChat.git
