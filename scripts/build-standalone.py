@@ -11,6 +11,7 @@ import subprocess
 import sys
 import xml.etree.ElementTree as ET
 import zipfile
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PLUGINS = {
@@ -107,6 +108,35 @@ def command(path, kind, clean_only=False):
         "clean", *([] if clean_only else ["test", "shadowJar", "spotlessCheck"]), "--no-daemon"]
 
 
+def mirror_args(plugin, env, clean_only=False):
+    """Opt in only for the add-on; no secrets or blanket repository override."""
+    if plugin != "interactivechat-discord-addon" or clean_only:
+        return []
+    url = env.get("ENTHUSIA_LOOHP_MIRROR_URL", "")
+    if not url:
+        return []
+    parsed = urlsplit(url)
+    if (url != url.strip() or any(c.isspace() or ord(c) < 32 for c in url)
+            or parsed.username is not None or parsed.password is not None
+            or parsed.query or parsed.fragment or not parsed.hostname
+            or not parsed.path.startswith("/repository/")
+            or parsed.path.count("/") not in (2, 3)
+            or not re.fullmatch(r"/repository/[A-Za-z0-9_-]+/?", parsed.path)):
+        raise ValueError("Invalid Loohp mirror repository URL; no credentials in URLs")
+    loopback = parsed.hostname in ("localhost", "127.0.0.1", "::1")
+    if parsed.scheme != "https" and not (
+            parsed.scheme == "http" and loopback and env.get("GITHUB_ACTIONS") != "true"):
+        raise ValueError("Loohp mirror requires HTTPS outside local loopback testing")
+    try:
+        parsed.port
+    except ValueError as exc:
+        raise ValueError("Invalid Loohp mirror port") from exc
+    settings = ROOT / "ci/maven-mirror/settings.xml"
+    if not settings.is_file():
+        raise ValueError("Missing scoped Maven mirror settings")
+    return ["--settings", str(settings)]
+
+
 def evidence(path, plugin, log):
     if plugin == "interactivechat":
         checks = re.search(r"(\d+) modern-version checks passed", log)
@@ -165,6 +195,7 @@ def build(plugin, clean_only=False):
         provider = build("interactivechat")
     env = java_environment(major)
     args = command(path, kind, clean_only)
+    args[1:1] = mirror_args(plugin, env, clean_only)
     commands = [args] + ([] if clean_only else followup_commands(plugin))
     if plugin == "interactivechat" and not clean_only:
         args[-1] = "install"
@@ -200,6 +231,7 @@ def build(plugin, clean_only=False):
         raise ValueError("Source changed during verification")
     if not clean_only:
         result = {"source_commit": source, "java": major, "command": args, "commands": commands,
+                  "loohp_mirror": env.get("ENTHUSIA_LOOHP_MIRROR_URL") if plugin == "interactivechat-discord-addon" else None,
                   "evidence": evidence(path, plugin, (output / f"{plugin}.log").read_text(encoding="utf-8")),
                   "artifact": artifact(path, pattern, plugin)}
         if provider:
