@@ -1,0 +1,5 @@
+secret: ''
+# Keys are SHA-256 fingerprints of equipped cape RGBA data.
+# Values are administrator-supplied PNG names without extensions in Capes/capes.
+# Reserve bedrock_ names for this catalog.
+catalog: {}
