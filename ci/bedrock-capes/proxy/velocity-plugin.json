@@ -1,0 +1,7 @@
+{
+  "id": "enthusiabedrockcapes",
+  "name": "Enthusia Bedrock Capes",
+  "version": "0.1.0",
+  "main": "net.enthusia.capes.CapeProxy",
+  "dependencies": [{"id": "geyser", "optional": false}]
+}

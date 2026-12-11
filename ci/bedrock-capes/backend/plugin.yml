@@ -1,0 +1,5 @@
+name: EnthusiaBedrockCapes
+version: 0.1.0
+main: net.enthusia.capes.CapeBackend
+api-version: '1.21'
+depend: [Capes]
