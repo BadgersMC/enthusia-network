@@ -164,6 +164,11 @@ def build(plugin, clean_only=False):
     if plugin == "interactivechat-discord-addon" and not clean_only:
         provider = build("interactivechat")
     env = java_environment(major)
+    if plugin == "interactivechat-discord-addon" and not clean_only:
+        for dependency in ("BlockModelRenderer", "BungeeCord", "BungeeCord-1.10",
+                           "BungeeCord-1.11", "BungeeCord-1.12"):
+            subprocess.run([sys.executable, str(ROOT / "scripts/build-chat-deps.py"), dependency],
+                           cwd=ROOT, env=env, check=True)
     args = command(path, kind, clean_only)
     commands = [args] + ([] if clean_only else followup_commands(plugin))
     if plugin == "interactivechat" and not clean_only:
