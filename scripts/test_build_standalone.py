@@ -90,6 +90,37 @@ class StandaloneBuildTest(unittest.TestCase):
         with patch.object(standalone.shutil, "which", return_value="mvn"):
             self.assertEqual(standalone.command(Path("."), "maven"), ["mvn", "-B", "-ntp", "clean", "verify"])
 
+    def test_mirror_is_opt_in_and_scoped(self):
+        env = {"ENTHUSIA_LOOHP_MIRROR_URL": "https://maven.example.org/repository/enthusia-maven/"}
+        self.assertEqual(standalone.mirror_args("interactivechat-discord-addon", {}), [])
+        self.assertEqual(standalone.mirror_args("enthusia-autoclicker", env), [])
+        self.assertEqual(standalone.mirror_args("interactivechat-discord-addon", env, True), [])
+        args = standalone.mirror_args("interactivechat-discord-addon", env)
+        self.assertEqual(args, ["--settings", str(standalone.ROOT / "ci/maven-mirror/settings.xml")])
+
+    def test_mirror_rejects_insecure_or_credential_bearing_urls(self):
+        for url in ("http://maven.example.org/repository/test/", "https://user:pass@maven.example.org/repository/test/",
+                    "https://maven.example.org/repository/test/?token=secret",
+                    "https://maven.example.org/repository/test/#fragment",
+                    "https://maven.example.org/", "https://maven.example.org/repository/../",
+                    "https://maven.example.org:abc/repository/test/"):
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                standalone.mirror_args("interactivechat-discord-addon", {"ENTHUSIA_LOOHP_MIRROR_URL": url})
+
+    def test_local_loopback_http_only_outside_actions(self):
+        env = {"ENTHUSIA_LOOHP_MIRROR_URL": "http://127.0.0.1:18081/repository/enthusia-maven/"}
+        self.assertTrue(standalone.mirror_args("interactivechat-discord-addon", env))
+        with self.assertRaisesRegex(ValueError, "HTTPS"):
+            standalone.mirror_args("interactivechat-discord-addon", dict(env, GITHUB_ACTIONS="true"))
+
+    def test_mirror_settings_only_replaces_loohp(self):
+        root = standalone.ET.parse(standalone.ROOT / "ci/maven-mirror/settings.xml").getroot()
+        mirrors = root.findall(".//{*}mirror")
+        self.assertEqual(len(mirrors), 1)
+        self.assertEqual(mirrors[0].find("{*}mirrorOf").text, "loohp-repo")
+        self.assertEqual(mirrors[0].find("{*}url").text, "${env.ENTHUSIA_LOOHP_MIRROR_URL}")
+        self.assertFalse(root.findall(".//{*}server"))
+
     def test_missing_maven_is_rejected(self):
         with patch.object(standalone.shutil, "which", return_value=None):
             with self.assertRaisesRegex(ValueError, "Maven is required"):

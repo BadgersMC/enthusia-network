@@ -1,0 +1,15 @@
+# Local/private staging only. Expose through an approved TLS/access boundary.
+services:
+  nexus:
+    image: sonatype/nexus3:3.98.3@sha256:29abd49cd52d9984b452a0ddf02d61ea3f36504886ee851b2fecfbbed6bde03d
+    platform: linux/amd64
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:18081:8081"
+    volumes:
+      - nexus-data:/nexus-data
+    environment:
+      INSTALL4J_ADD_VM_PARAMS: "-Xms1g -Xmx2g -XX:MaxDirectMemorySize=2g -Djava.util.prefs.userRoot=/nexus-data/javaprefs"
+    mem_limit: 5g
+volumes:
+  nexus-data:
