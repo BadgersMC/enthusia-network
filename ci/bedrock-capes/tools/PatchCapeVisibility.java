@@ -11,13 +11,15 @@ import org.objectweb.asm.ClassWriter;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldInsnNode;
 import org.objectweb.asm.tree.InsnList;
 import org.objectweb.asm.tree.JumpInsnNode;
 import org.objectweb.asm.tree.MethodInsnNode;
 import org.objectweb.asm.tree.MethodNode;
+import org.objectweb.asm.tree.TypeInsnNode;
 import org.objectweb.asm.tree.VarInsnNode;
 
-/** Applies the viewer visibility check to the Capes build used in the local bridge lab. */
+/** Applies the visibility fix and optionally registers the SMP configuration listener. */
 public final class PatchCapeVisibility {
     private static final String INPUT_SHA256 =
             "5496bfa8f26a62f2331e4ef4c4324f6ed0516317cf64b4c9905343ad7d3375f5";
@@ -25,8 +27,8 @@ public final class PatchCapeVisibility {
     private static final String PLAYER = "org/bukkit/entity/Player";
 
     public static void main(String[] args) throws Exception {
-        if (args.length != 2) {
-            throw new IllegalArgumentException("Usage: PatchCapeVisibility <original.jar> <patched.jar>");
+        if (args.length != 2 && args.length != 3) {
+            throw new IllegalArgumentException("Usage: PatchCapeVisibility <original.jar> <patched.jar> [join-classes]");
         }
         Path original = Path.of(args[0]);
         Path patched = Path.of(args[1]);
@@ -43,6 +45,15 @@ public final class PatchCapeVisibility {
                 displayManager = patch(classStream.readAllBytes());
             }
             try (var output = new JarOutputStream(Files.newOutputStream(patched))) {
+                if (args.length == 3) {
+                    for (String name : new String[]{"dev/capes/JoinPacks.class", "dev/capes/JoinPacks$Attempt.class"}) {
+                        var extra = new JarEntry(name);
+                        extra.setTime(0);
+                        output.putNextEntry(extra);
+                        Files.copy(Path.of(args[2]).resolve(name), output);
+                        output.closeEntry();
+                    }
+                }
                 var entries = input.entries();
                 while (entries.hasMoreElements()) {
                     JarEntry entry = entries.nextElement();
@@ -53,13 +64,40 @@ public final class PatchCapeVisibility {
                         output.write(displayManager);
                     } else {
                         try (var contents = input.getInputStream(entry)) {
-                            contents.transferTo(output);
+                            if (args.length == 3 && entry.getName().equals("dev/capes/PackDelivery.class")) {
+                                output.write(installJoinListener(contents.readAllBytes()));
+                            } else {
+                                contents.transferTo(output);
+                            }
                         }
                     }
                     output.closeEntry();
                 }
             }
         }
+    }
+
+    private static byte[] installJoinListener(byte[] bytes) {
+        ClassNode owner = new ClassNode();
+        new ClassReader(bytes).accept(owner, 0);
+        var ctor = owner.methods.stream().filter(m -> m.name.equals("<init>")
+                && m.desc.equals("(Ldev/capes/CapesPlugin;)V")).findFirst().orElseThrow();
+        var end = ctor.instructions.getLast();
+        while (end.getOpcode() < 0) end = end.getPrevious();
+        if (end.getOpcode() != Opcodes.RETURN) throw new IllegalStateException("unexpected constructor");
+        var hook = new InsnList();
+        hook.add(new TypeInsnNode(Opcodes.NEW, "dev/capes/JoinPacks"));
+        hook.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        for (String field : new String[]{"sent", "loaded"}) {
+            hook.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            hook.add(new FieldInsnNode(Opcodes.GETFIELD, owner.name, field, "Ljava/util/Map;"));
+        }
+        hook.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "dev/capes/JoinPacks", "<init>",
+                "(Ldev/capes/CapesPlugin;Ljava/util/Map;Ljava/util/Map;)V", false));
+        ctor.instructions.insertBefore(end, hook);
+        var writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+        owner.accept(writer);
+        return writer.toByteArray();
     }
 
     private static byte[] patch(byte[] original) throws IOException {
